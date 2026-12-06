@@ -582,7 +582,7 @@ async function menuHistoryTrans(rl) {
   } else {
     historyTrans.forEach((trx, index) => {
       const totalItemTrx = trx.items.reduce((sum, i) => sum + i.amount, 0);
-      console.log(`\n${index + 1}. Kode: ${trx.code} | Waktu: ${trx.time}`);
+      console.log(`\n${index + 1}. Kode Struk: ${trx.code} | Waktu: ${trx.time}`);
       console.log(`   Pemesan: ${trx.customer} (${totalItemTrx} item)`);
       trx.items.forEach((item) => {
         console.log(
