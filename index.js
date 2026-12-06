@@ -1,0 +1,633 @@
+const readline = require("readline/promises");
+const { stdin: input, stdout: output } = require("process");
+
+// DATA MENU WAROENG STEAK & SHAKE
+const nameResto = "Waroeng Steak & Shake";
+const categoryMenu = [
+  {
+    category: "Paket Puas Sendiri",
+    items: [
+      {
+        id: 1,
+        name: "Puas Chicken (Chicken Double + Lychee Tea)",
+        price: 56364,
+      },
+      {
+        id: 2,
+        name: "Puas Tenderloin (Tenderloin Double + Lychee Tea)",
+        price: 66364,
+      },
+      {
+        id: 3,
+        name: "Puas Chicken BBQ (Chicken BBQ + Lychee Tea)",
+        price: 54545,
+      },
+      {
+        id: 4,
+        name: "Puas Blackpepper (Blackpepper + Lychee Tea)",
+        price: 64545,
+      },
+      {
+        id: 5,
+        name: "Puas Banget Chicken (Chicken Double + Milkshake)",
+        price: 59091,
+        option: ["Strawberry", "Vanilla", "Chocolate"],
+      },
+      {
+        id: 6,
+        name: "Puas Banget Tenderloin (Tenderloin Double + Milkshake)",
+        price: 69091,
+        option: ["Strawberry", "Vanilla", "Chocolate"],
+      },
+      {
+        id: 7,
+        name: "Puas Banget Chicken BBQ (Chicken BBQ + Milkshake)",
+        price: 57273,
+        option: ["Strawberry", "Vanilla", "Chocolate"],
+      },
+      {
+        id: 8,
+        name: "Puas Banget Blackpepper (Blackpepper + Milkshake)",
+        price: 67273,
+        option: ["Strawberry", "Vanilla", "Chocolate"],
+      },
+    ],
+  },
+  {
+    category: "Paket Puas Duo & Puas Berlima",
+    items: [
+      {
+        id: 9,
+        name: "Puas Duo 1 (1 Chicken Double + 1 Chicken BBQ + 2 Lychee Tea + 1 Dimsum)",
+        price: 128182,
+        option: [
+          "Dimsum Kulit Tahu",
+          "Dimsum Wonton Spesial",
+          "Dimsum Pangsit Spesial",
+        ],
+      },
+      {
+        id: 10,
+        name: "Puas Duo 1 - Upgrade Milkshake (+6.000)",
+        price: 134182,
+        option: [
+          "Dimsum Kulit Tahu",
+          "Dimsum Wonton Spesial",
+          "Dimsum Pangsit Spesial",
+        ],
+      },
+      {
+        id: 11,
+        name: "Puas Duo 2 (1 Chicken Double + 1 Tenderloin Double + 2 Lychee Tea + 1 Dimsum)",
+        price: 140000,
+        option: [
+          "Dimsum Kulit Tahu",
+          "Dimsum Wonton Spesial",
+          "Dimsum Pangsit Spesial",
+        ],
+      },
+      {
+        id: 12,
+        name: "Puas Duo 2 - Upgrade Milkshake (+6.000)",
+        price: 146000,
+        option: [
+          "Dimsum Kulit Tahu",
+          "Dimsum Wonton Spesial",
+          "Dimsum Pangsit Spesial",
+        ],
+      },
+      {
+        id: 13,
+        name: "Puas Duo 3 (1 Chicken BBQ + 1 Blackpepper + 2 Lychee Tea + 1 Dimsum)",
+        price: 136364,
+        option: [
+          "Dimsum Kulit Tahu",
+          "Dimsum Wonton Spesial",
+          "Dimsum Pangsit Spesial",
+        ],
+      },
+      {
+        id: 14,
+        name: "Puas Duo 3 - Upgrade Milkshake (+6.000)",
+        price: 142364,
+        option: [
+          "Dimsum Kulit Tahu",
+          "Dimsum Wonton Spesial",
+          "Dimsum Pangsit Spesial",
+        ],
+      },
+      {
+        id: 15,
+        name: "Puas Berlima A (5 Chicken Double + 5 Lychee Tea + 2 Dimsum + 1 Fries)",
+        price: 332727,
+        option: [
+          "Dimsum Kulit Tahu",
+          "Dimsum Wonton Spesial",
+          "Dimsum Pangsit Spesial",
+        ],
+      },
+      {
+        id: 16,
+        name: "Puas Berlima B (3 Chicken Double + 2 Tenderloin Double + 5 Lychee Tea + 2 Dimsum + 1 Fries)",
+        price: 352727,
+        option: [
+          "Dimsum Kulit Tahu",
+          "Dimsum Wonton Spesial",
+          "Dimsum Pangsit Spesial",
+        ],
+      },
+      {
+        id: 17,
+        name: "Puas Berlima C (3 Chicken BBQ + 2 Blackpepper + 5 Lychee Tea + 2 Dimsum + 1 Fries)",
+        price: 343636,
+        option: [
+          "Dimsum Kulit Tahu",
+          "Dimsum Wonton Spesial",
+          "Dimsum Pangsit Spesial",
+        ],
+      },
+    ],
+  },
+  {
+    category: "Nashville Sauce Ala Waroeng",
+    items: [
+      {
+        id: 18,
+        name: "Chicken Nashville",
+        price: 29091,
+        option: ["Pedas", "Extra Pedas"],
+      },
+      {
+        id: 19,
+        name: "Sirloin Nashville",
+        price: 35455,
+        option: ["Pedas", "Extra Pedas"],
+      },
+      {
+        id: 20,
+        name: "Tenderloin Nashville",
+        price: 36364,
+        option: ["Pedas", "Extra Pedas"],
+      },
+    ],
+  },
+  {
+    category: "Dimsum Series (Isi 3 pcs)",
+    items: [
+      { id: 21, name: "Dimsum Kulit Tahu (3 pcs)", price: 17273 },
+      { id: 22, name: "Dimsum Wonton Spesial (3 pcs)", price: 17273 },
+      { id: 23, name: "Dimsum Pangsit Spesial (3 pcs)", price: 17273 },
+    ],
+  },
+  {
+    category: "Steak Ala Waroeng (Brown Sauce)",
+    items: [
+      { id: 24, name: "Chicken Double (Brown Sauce)", price: 39545 },
+      { id: 25, name: "Sirloin Double (Brown Sauce)", price: 46364 },
+      { id: 26, name: "Tenderloin Double (Brown Sauce)", price: 49545 },
+      { id: 27, name: "Chicken (Brown Sauce)", price: 25909 },
+      { id: 28, name: "Sirloin (Brown Sauce)", price: 31818 },
+      { id: 29, name: "Tenderloin (Brown Sauce)", price: 33636 },
+      { id: 30, name: "Dori Steak (Brown Sauce)", price: 29545 },
+      {
+        id: 31,
+        name: "Steak Waroeng - Chicken, Sirloin, Udang (Brown Sauce)",
+        price: 39545,
+      },
+      { id: 32, name: "Cordon Bleu (Brown Sauce)", price: 37273 },
+    ],
+  },
+  {
+    category: "Steak Ala Waroeng (Cheese Sauce)",
+    items: [
+      { id: 33, name: "Chicken Double (Cheese Sauce)", price: 46364 },
+      { id: 34, name: "Sirloin Double (Cheese Sauce)", price: 50909 },
+      { id: 35, name: "Tenderloin Double (Cheese Sauce)", price: 56364 },
+      { id: 36, name: "Chicken (Cheese Sauce)", price: 29545 },
+      { id: 37, name: "Sirloin (Cheese Sauce)", price: 35455 },
+      { id: 38, name: "Tenderloin (Cheese Sauce)", price: 37273 },
+      { id: 39, name: "Dori Steak (Cheese Sauce)", price: 35455 },
+      {
+        id: 40,
+        name: "Steak Waroeng - Chicken, Sirloin, Udang (Cheese Sauce)",
+        price: 44545,
+      },
+      { id: 41, name: "Cordon Bleu (Cheese Sauce)", price: 40909 },
+    ],
+  },
+  {
+    category: "Steak Grill (Lokal & Premium)",
+    items: [
+      { id: 42, name: "Chicken BBQ", price: 37273 },
+      { id: 43, name: "Chicken Mushroom", price: 34545 },
+      { id: 44, name: "Chicken Pepper", price: 34545 },
+      { id: 45, name: "Dori BBQ", price: 45455 },
+      { id: 46, name: "Dori Grill", price: 36364 },
+      { id: 47, name: "Beef Steak", price: 47273 },
+      { id: 48, name: "Beef Blackpepper", price: 47273 },
+      {
+        id: 49,
+        name: "Beef Bulky (Kentang / Spaghetty)",
+        price: 59545,
+        option: ["Kentang", "Spaghetty"],
+      },
+      { id: 50, name: "Beef BBQ", price: 90909 },
+      { id: 51, name: "Australian Sirloin (Premium)", price: 116364 },
+      { id: 52, name: "Wagyu Meltique (Premium)", price: 105455 },
+    ],
+  },
+  {
+    category: "Rice Series & Paket Hemat",
+    items: [
+      { id: 53, name: "Rice Bowl Chicken", price: 17727 },
+      { id: 54, name: "Rice Bowl Dori", price: 19091 },
+      { id: 55, name: "Chicken Sambal Korek", price: 31818 },
+      { id: 56, name: "Dori Sambal Korek", price: 36364 },
+      { id: 57, name: "Beef Sambal Korek", price: 37273 },
+      { id: 58, name: "Beef Slice", price: 29545 },
+      { id: 59, name: "Saikoro", price: 40909 },
+      { id: 60, name: "Beef Sozis", price: 29545 },
+      {
+        id: 61,
+        name: "Paket Mix Double (Chicken & Sirloin + Fresh Lime)",
+        price: 55455,
+      },
+      {
+        id: 62,
+        name: "Paket Chicko (Chicken + Nasi + Mix Veg + Teh Manis)",
+        price: 30909,
+      },
+      {
+        id: 63,
+        name: "Paket Sirlo (Sirloin + Nasi + Mix Veg + Teh Manis)",
+        price: 36364,
+      },
+    ],
+  },
+  {
+    category: "Pasta & Snacks",
+    items: [
+      { id: 64, name: "Spaghetti Beef Spicy", price: 23636 },
+      { id: 65, name: "Spaghetti Bolognese", price: 20909 },
+      { id: 66, name: "Kentang Lokal", price: 12727 },
+      { id: 67, name: "Fries", price: 16364 },
+      { id: 68, name: "Chicken Pop Crunchy", price: 18182 },
+      { id: 69, name: "Fish Pop Crunchy", price: 18182 },
+      { id: 70, name: "Drumstick", price: 20000 },
+      { id: 71, name: "Cheese Wedges", price: 17273 },
+      { id: 72, name: "Cheese Fries", price: 21818 },
+      { id: 73, name: "Cheese Sozis Fries", price: 20909 },
+    ],
+  },
+  {
+    category: "Kids Meal & Ice Cream",
+    items: [
+      { id: 74, name: "Kids Meal Chicken (+ Susu UHT)", price: 36364 },
+      { id: 75, name: "Kids Meal Spaghetti (+ Susu UHT)", price: 37273 },
+      { id: 76, name: "Kids Meal Dori (+ Susu UHT)", price: 36364 },
+      {
+        id: 77,
+        name: "Ice Cream",
+        price: 9091,
+        option: ["Vanilla", "Chocolate", "Strawberry"],
+      },
+    ],
+  },
+  {
+    category: "Tea & Others",
+    items: [
+      { id: 78, name: "Lemon Tea", price: 19091, option: ["Ice", "Hot"] },
+      { id: 79, name: "Lychee Tea", price: 19091, option: ["Ice", "Hot"] },
+      { id: 80, name: "Fresh Lime", price: 18182, option: ["Ice", "Hot"] },
+      { id: 81, name: "Honey Lime", price: 19091, option: ["Ice", "Hot"] },
+      { id: 82, name: "Teh Manis", price: 12727, option: ["Ice", "Hot"] },
+      { id: 83, name: "Teh Tawar", price: 8636, option: ["Ice", "Hot"] },
+      { id: 84, name: "Orange", price: 20909 },
+      { id: 85, name: "Air Mineral Botol", price: 10909 },
+    ],
+  },
+  {
+    category: "Milkshake & Float",
+    items: [
+      {
+        id: 86,
+        name: "Milkshake",
+        price: 21818,
+        option: ["Chocolate", "Strawberry", "Vanilla"],
+      },
+      {
+        id: 87,
+        name: "Milkshake Special (Extra Ice Cream)",
+        price: 25455,
+        option: ["Chocolate", "Strawberry", "Vanilla"],
+      },
+      { id: 88, name: "Orange Float", price: 24545 },
+      { id: 89, name: "Milky Strawberry", price: 21818 },
+      { id: 90, name: "Lemon Squash Float", price: 20909 },
+      { id: 91, name: "Lychee Squash Float", price: 20909 },
+    ],
+  },
+  {
+    category: "Coffee",
+    items: [
+      { id: 92, name: "Espresso", price: 14545 },
+      { id: 93, name: "Americano", price: 21818 },
+      { id: 94, name: "Cappucino", price: 22727 },
+      { id: 95, name: "Honey Latte", price: 23636 },
+      { id: 96, name: "Kopi Susu Gula Aren", price: 24545 },
+      { id: 97, name: "Vanilla Latte", price: 24545 },
+      { id: 98, name: "Caramel Latte", price: 24545 },
+      { id: 99, name: "Café Latte", price: 25455 },
+      { id: 100, name: "Milky Dreamy Latte", price: 29091 },
+      { id: 101, name: "Caramel Machiato", price: 29091 },
+    ],
+  },
+  {
+    category: "Additional (Menu Tambahan)",
+    items: [
+      { id: 102, name: "Extra Saikoro", price: 11818 },
+      { id: 103, name: "Extra Kentang", price: 3636 },
+      { id: 104, name: "Nasi", price: 7727 },
+      { id: 105, name: "Telur", price: 6818 },
+      { id: 106, name: "Extra Brown Sauce", price: 8182 },
+      { id: 107, name: "Extra Cheese Sauce", price: 11818 },
+      {
+        id: 108,
+        name: "Extra Nashville Sauce",
+        price: 8182,
+        option: ["Pedas", "Extra Pedas"],
+      },
+      { id: 109, name: "Sambal Korek", price: 6818 },
+    ],
+  },
+];
+
+let cart = [];
+let historyTrans = [];
+
+function formatRupiah(number) {
+  return "Rp " + Math.round(number).toLocaleString("id-ID");
+}
+
+// MENAMPILKAN CATEGORY, DAFTAR MENU, CART
+async function foodOrderMenu(rl) {
+  while (true) {
+    console.log("\n=======================================================");
+    console.log(`   PILIH KATEGORI MENU - ${nameResto.toUpperCase()}`);
+    console.log("=======================================================");
+
+    categoryMenu.forEach((kat, index) => {
+      console.log(`${index + 1}. ${kat.category} (${kat.items.length} menu)`);
+    });
+    console.log("0. Kembali ke Menu Utama");
+    console.log("-------------------------------------------------------");
+
+    const selectKat = Number(await rl.question("Pilih nomor kategori: "));
+    if (selectKat === 0) return;
+
+    const selectedCategory = categoryMenu[selectKat - 1];
+    if (!selectedCategory) {
+      console.log("\nNomor kategori tidak valid!");
+      continue;
+    }
+
+    console.log("\n=======================================================");
+    console.log(`   KATEGORI: ${selectedCategory.category.toUpperCase()}`);
+    console.log("=======================================================");
+
+    selectedCategory.items.forEach((item, index) => {
+      console.log(`${index + 1}. ${item.name}`);
+      console.log(
+        `   Harga: ${formatRupiah(item.price)} (Belum termasuk pajak 10%)`,
+      );
+    });
+    console.log("0. Kembali ke Daftar Kategori");
+    console.log("-------------------------------------------------------");
+
+    const selectMenu = Number(
+      await rl.question("Pilih nomor menu yang ingin dipesan: "),
+    );
+    if (selectMenu === 0) continue;
+
+    const selectedMenu = selectedCategory.items[selectMenu - 1];
+    if (!selectedMenu) {
+      console.log("\nNomor menu tidak valid!");
+      continue;
+    }
+
+    let fullItemName = selectedMenu.name;
+    if (selectedMenu.option && selectedMenu.option.length > 0) {
+      console.log("\nPilih Varian:");
+      selectedMenu.option.forEach((opt, idx) =>
+        console.log(`${idx + 1}. ${opt}`),
+      );
+      const selectOption = Number(
+        await rl.question(
+          `Masukkan nomor varian (1-${selectedMenu.option.length}): `,
+        ),
+      );
+
+      if (
+        selectOption < 1 ||
+        selectOption > selectedMenu.option.length ||
+        isNaN(selectOption)
+      ) {
+        console.log("\nPilihan varian tidak valid! Pesanan dibatalkan.");
+        continue;
+      }
+      fullItemName += ` [${selectedMenu.option[selectOption - 1]}]`;
+    }
+
+    const amount = Number(await rl.question("Masukkan jumlah porsi: "));
+    if (isNaN(amount) || amount <= 0) {
+      console.log("\nJumlah porsi harus lebih dari 0!");
+      continue;
+    }
+
+    const itemsCart = cart.find((k) => k.name === fullItemName);
+    if (itemsCart) {
+      itemsCart.amount += amount;
+    } else {
+      cart.push({
+        category: selectedCategory.category,
+        name: fullItemName,
+        price: selectedMenu.price,
+        amount: amount,
+      });
+    }
+    console.log(
+      `\nBerhasil menambahkan ${amount}x "${fullItemName}" ke keranjang!`,
+    );
+    const lanjut = await rl.question("Ingin pesan menu lain? (y/n): ");
+    if (lanjut.toLowerCase() !== "y") return;
+  }
+}
+
+// CART BELANJA & CHECKOUT
+async function menuCart(rl) {
+  while (true) {
+    console.log("\n=======================================================");
+    console.log("                   KERANJANG ANDA");
+    console.log("=======================================================");
+
+    if (cart.length === 0) {
+      console.log(
+        "Keranjang masih kosong. Silakan pesan makanan terlebih dahulu.",
+      );
+      await rl.question("\nTekan ENTER untuk kembali ke Menu Utama...");
+      return;
+    }
+
+    let subtotal = 0;
+    cart.forEach((item, index) => {
+      const totalItem = item.price * item.amount;
+      subtotal += totalItem;
+      console.log(`${index + 1}. [${item.category}] ${item.name}`);
+      console.log(
+        `   ${item.amount}x @ ${formatRupiah(item.price)} = ${formatRupiah(totalItem)}`,
+      );
+    });
+
+    const tax = subtotal * 0.1;
+    const grandTotal = subtotal + tax;
+
+    console.log("-------------------------------------------------------");
+    console.log(`Subtotal        : ${formatRupiah(subtotal)}`);
+    console.log(`Pajak Resto 10% : ${formatRupiah(tax)}`);
+    console.log(`TOTAL BAYAR     : ${formatRupiah(grandTotal)}`);
+    console.log("-------------------------------------------------------");
+    console.log("1. Checkout & Bayar Sekarang");
+    console.log("2. Hapus Item dari Keranjang");
+    console.log("3. Kosongkan Keranjang");
+    console.log("0. Kembali ke Menu Utama");
+
+    const action = await rl.question("Pilih aksi keranjang: ");
+
+    if (action === "1") {
+      const customerName = await rl.question("Masukkan nama customer: ");
+      if (!customerName.trim()) {
+        console.log("\nNama customer tidak boleh kosong!");
+        continue;
+      }
+
+      const paymentAmount = Number(
+        await rl.question(
+          `Masukkan Uang Pembayaran (Min ${formatRupiah(grandTotal)}): `,
+        ),
+      );
+      if (isNaN(paymentAmount) || paymentAmount < Math.round(grandTotal)) {
+        console.log("\nUang pembayaran kurang atau tidak valid!");
+        continue;
+      }
+
+      const change = paymentAmount - Math.round(grandTotal);
+      const transTime = new Date().toLocaleString("id-ID");
+      const transCode = "WS-" + Date.now().toString().slice(-5);
+
+      historyTrans.push({
+        code: transCode,
+        time: transTime,
+        customer: customerName.trim(),
+        items: [...cart],
+        subtotal,
+        tax,
+        total: Math.round(grandTotal),
+        pay: paymentAmount,
+        change,
+      });
+
+      cart = [];
+
+      console.log("\nTRANSAKSI BERHASIL! STRUK PEMBAYARAN:");
+      console.log(`Kode Struk : ${transCode}`);
+      console.log(`Waktu      : ${transTime}`);
+      console.log(`Pemesan    : ${customerName.trim()}`);
+      console.log(`Total      : ${formatRupiah(grandTotal)}`);
+      console.log(`Bayar      : ${formatRupiah(paymentAmount)}`);
+      console.log(`Kembalian  : ${formatRupiah(change)}`);
+      await rl.question("\nTekan ENTER untuk kembali ke Menu Utama...");
+      return;
+    } else if (action === "2") {
+      const noDelete = Number(
+        await rl.question("Masukkan nomor item yang ingin dihapus: "),
+      );
+      if (noDelete >= 1 && noDelete <= cart.length) {
+        const deleted = cart.splice(noDelete - 1, 1);
+        console.log(`Item "${deleted[0].name}" berhasil dihapus.`);
+      } else {
+        console.log("\nNomor item tidak valid!");
+      }
+    } else if (action === "3") {
+      cart = [];
+      console.log("\nKeranjang berhasil dikosongkan.");
+      return;
+    } else if (action === "0") {
+      return;
+    } else {
+      console.log("\nPilihan tidak valid!");
+    }
+  }
+}
+
+// HISTORY TRANSAKSI
+async function menuHistoryTrans(rl) {
+  console.log("\n=======================================================");
+  console.log(
+    `           HISTORY TRANSAKSI (${historyTrans.length} transaksi)`,
+  );
+  console.log("=======================================================");
+
+  if (historyTrans.length === 0) {
+    console.log("Belum ada transaksi yang tercatat.");
+  } else {
+    historyTrans.forEach((trx, index) => {
+      const totalItemTrx = trx.items.reduce((sum, i) => sum + i.amount, 0);
+      console.log(`\n${index + 1}. Kode: ${trx.code} | Waktu: ${trx.time}`);
+      console.log(`   Pemesan: ${trx.customer} (${totalItemTrx} item)`);
+      trx.items.forEach((item) => {
+        console.log(
+          `   - ${item.amount}x ${item.name} (${formatRupiah(item.price * item.amount)})`,
+        );
+      });
+      console.log(
+        `   Total Pembayaran: ${formatRupiah(trx.total)} (Tunai: ${formatRupiah(trx.pay)}, Kembali: ${formatRupiah(trx.change)})`,
+      );
+    });
+  }
+  await rl.question("\nTekan ENTER untuk kembali ke Menu Utama...");
+}
+
+// MAIN LOOP PROGRAM
+async function main() {
+  const rl = readline.createInterface({ input, output });
+
+  while (true) {
+    const totalItemCart = cart.reduce((sum, i) => sum + i.amount, 0);
+    console.log("\n=======================================================");
+    console.log(`        SELAMAT DATANG DI ${nameResto.toUpperCase()}`);
+    console.log("=======================================================");
+    console.log("1. Lihat Daftar Menu & Pesan");
+    console.log(`2. Keranjang Belanja (${totalItemCart} item)`);
+    console.log(`3. History Transaksi (${historyTrans.length} Transaksi)`);
+    console.log("0. Keluar");
+    console.log("-------------------------------------------------------");
+
+    const choice = await rl.question("Pilih menu utama: ");
+
+    if (choice === "1") {
+      await foodOrderMenu(rl);
+    } else if (choice === "2") {
+      await menuCart(rl);
+    } else if (choice === "3") {
+      await menuHistoryTrans(rl);
+    } else if (choice === "0") {
+      console.log("\nTerima kasih telah berkunjung ke Waroeng Steak & Shake!");
+      rl.close();
+      break;
+    } else {
+      console.log("Pilihan tidak valid!");
+    }
+  }
+}
+
+main();
