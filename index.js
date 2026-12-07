@@ -582,7 +582,9 @@ async function menuHistoryTrans(rl) {
   } else {
     historyTrans.forEach((trx, index) => {
       const totalItemTrx = trx.items.reduce((sum, i) => sum + i.amount, 0);
-      console.log(`\n${index + 1}. Kode Struk: ${trx.code} | Waktu: ${trx.time}`);
+      console.log(
+        `\n${index + 1}. Kode Struk: ${trx.code} | Waktu: ${trx.time}`,
+      );
       console.log(`   Pemesan: ${trx.customer} (${totalItemTrx} item)`);
       trx.items.forEach((item) => {
         console.log(
@@ -613,19 +615,24 @@ async function main() {
     console.log("-------------------------------------------------------");
 
     const choice = await rl.question("Pilih menu utama: ");
-
-    if (choice === "1") {
-      await foodOrderMenu(rl);
-    } else if (choice === "2") {
-      await menuCart(rl);
-    } else if (choice === "3") {
-      await menuHistoryTrans(rl);
-    } else if (choice === "0") {
-      console.log("\nTerima kasih telah berkunjung ke Waroeng Steak & Shake!");
-      rl.close();
-      break;
-    } else {
-      console.log("Pilihan tidak valid!");
+    switch (choice) {
+      case "1":
+        await foodOrderMenu(rl);
+        break;
+      case "2":
+        await menuCart(rl);
+        break;
+      case "3":
+        await menuHistoryTrans(rl);
+        break;
+      case "0":
+        console.clear();
+        console.log("Terima kasih telah berkunjung ke Waroeng Steak & Shake!");
+        rl.close();
+        return;
+      default:
+        statusMsg = "\nPilihan tidak valid!\n";
+        break;
     }
   }
 }
