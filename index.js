@@ -1,8 +1,18 @@
 const readline = require("readline/promises");
 const { stdin: input, stdout: output } = require("process");
 
-// DATA MENU WAROENG STEAK & SHAKE
-const nameResto = "Waroeng Steak & Shake";
+// KONFIGURASI & DATA MENU
+const restoApp = {
+  name: "Waroeng Steak & Shake",
+  taxRate: 0.1,
+  getHeader: function (title) {
+    return `\n=======================================================\n   ${title} - ${this.name.toUpperCase()}\n=======================================================`;
+  },
+  calculateTax: function (subtotal) {
+    return subtotal * this.taxRate;
+  },
+};
+
 const categoryMenu = [
   {
     category: "Paket Puas Sendiri",
@@ -365,17 +375,49 @@ const categoryMenu = [
 let cart = [];
 let historyTrans = [];
 
+// HELPER & VALIDASI
 function formatRupiah(number) {
+  if (typeof number !== "number" || isNaN(number)) {
+    return "Rp 0";
+  }
   return "Rp " + Math.round(number).toLocaleString("id-ID");
 }
 
-// MENAMPILKAN CATEGORY, DAFTAR MENU, CART
+// FUNGSI CHECKOUT & ANTRIAN
+function processCheckout(trxData, callback) {
+  historyTrans.push(trxData);
+  cart = [];
+  if (typeof callback === "function") {
+    callback(trxData);
+  }
+}
+
+function printReceipt(trx) {
+  console.log("\nTRANSAKSI BERHASIL! STRUK PEMBAYARAN:");
+  console.log(`Kode Struk : ${trx.code}`);
+  console.log(`Waktu      : ${trx.time}`);
+  console.log(`Pemesan    : ${trx.customer}`);
+  console.log(`Total      : ${formatRupiah(trx.total)}`);
+  console.log(`Bayar      : ${formatRupiah(trx.pay)}`);
+  console.log(`Kembalian  : ${formatRupiah(trx.change)}`);
+}
+
+function sendQueue(code) {
+  return new Promise((resolve, reject) => {
+    if (!code) {
+      reject(new Error("\nKode transaksi tidak valid!"));
+      return;
+    }
+    setTimeout(() => {
+      resolve(`\nPesanan ${code} sudah masuk antrian masak!`);
+    }, 1000);
+  });
+}
+
+// MENAMPILKAN KATEGORI & DAFTAR MENU
 async function foodOrderMenu(rl) {
   while (true) {
-    console.log("\n=======================================================");
-    console.log(`   PILIH KATEGORI MENU - ${nameResto.toUpperCase()}`);
-    console.log("=======================================================");
-
+    console.log(restoApp.getHeader("PILIH KATEGORI MENU"));
     categoryMenu.forEach((kat, index) => {
       console.log(`${index + 1}. ${kat.category} (${kat.items.length} menu)`);
     });
@@ -415,31 +457,32 @@ async function foodOrderMenu(rl) {
       continue;
     }
 
-    let fullItemName = selectedMenu.name;
-    if (selectedMenu.option && selectedMenu.option.length > 0) {
+    const { name: menuName, price: menuPrice, option } = selectedMenu;
+    let fullItemName = menuName;
+
+    if (Array.isArray(option) && option.length > 0) {
       console.log("\nPilih Varian:");
-      selectedMenu.option.forEach((opt, idx) =>
-        console.log(`${idx + 1}. ${opt}`),
-      );
+      for (let i = 0; i < option.length; i++) {
+        console.log(`${i + 1}. ${option[i]}`);
+      }
+
       const selectOption = Number(
-        await rl.question(
-          `Masukkan nomor varian (1-${selectedMenu.option.length}): `,
-        ),
+        await rl.question(`Masukkan nomor varian (1-${option.length}): `),
       );
 
       if (
         selectOption < 1 ||
-        selectOption > selectedMenu.option.length ||
+        selectOption > option.length ||
         isNaN(selectOption)
       ) {
         console.log("\nPilihan varian tidak valid! Pesanan dibatalkan.");
         continue;
       }
-      fullItemName += ` [${selectedMenu.option[selectOption - 1]}]`;
+      fullItemName += ` [${option[selectOption - 1]}]`;
     }
 
     const amount = Number(await rl.question("Masukkan jumlah porsi: "));
-    if (isNaN(amount) || amount <= 0) {
+    if (typeof amount !== "number" || isNaN(amount) || amount <= 0) {
       console.log("\nJumlah porsi harus lebih dari 0!");
       continue;
     }
@@ -451,7 +494,7 @@ async function foodOrderMenu(rl) {
       cart.push({
         category: selectedCategory.category,
         name: fullItemName,
-        price: selectedMenu.price,
+        price: menuPrice,
         amount: amount,
       });
     }
@@ -463,14 +506,12 @@ async function foodOrderMenu(rl) {
   }
 }
 
-// CART BELANJA & CHECKOUT
+// KERANJANG BELANJA & CHECKOUT
 async function menuCart(rl) {
   while (true) {
-    console.log("\n=======================================================");
-    console.log("                   KERANJANG ANDA");
-    console.log("=======================================================");
+    console.log(restoApp.getHeader("KERANJANG ANDA"));
 
-    if (cart.length === 0) {
+    if (!Array.isArray(cart) || cart.length === 0) {
       console.log(
         "Keranjang masih kosong. Silakan pesan makanan terlebih dahulu.",
       );
@@ -488,7 +529,7 @@ async function menuCart(rl) {
       );
     });
 
-    const tax = subtotal * 0.1;
+    const tax = restoApp.calculateTax(subtotal);
     const grandTotal = subtotal + tax;
 
     console.log("-------------------------------------------------------");
@@ -504,11 +545,15 @@ async function menuCart(rl) {
     const action = await rl.question("Pilih aksi keranjang: ");
 
     if (action === "1") {
-      const customerName = await rl.question("Masukkan nama customer: ");
-      if (!customerName.trim()) {
-        console.log("\nNama customer tidak boleh kosong!");
-        continue;
-      }
+      let customerName = "";
+      do {
+        customerName = await rl.question(
+          "Masukkan nama customer (wajib diisi): ",
+        );
+        if (!customerName.trim()) {
+          console.log("\nNama customer tidak boleh kosong!");
+        }
+      } while (!customerName.trim());
 
       const paymentAmount = Number(
         await rl.question(
@@ -521,10 +566,12 @@ async function menuCart(rl) {
       }
 
       const change = paymentAmount - Math.round(grandTotal);
-      const transTime = new Date().toLocaleString("id-ID");
+      const now = new Date();
+      const transTime =
+        now instanceof Date ? now.toLocaleString("id-ID") : "Waktu tidak valid";
       const transCode = "WS-" + Date.now().toString().slice(-5);
 
-      historyTrans.push({
+      const newTransaction = {
         code: transCode,
         time: transTime,
         customer: customerName.trim(),
@@ -534,17 +581,18 @@ async function menuCart(rl) {
         total: Math.round(grandTotal),
         pay: paymentAmount,
         change,
-      });
+      };
 
-      cart = [];
+      processCheckout(newTransaction, printReceipt);
 
-      console.log("\nTRANSAKSI BERHASIL! STRUK PEMBAYARAN:");
-      console.log(`Kode Struk : ${transCode}`);
-      console.log(`Waktu      : ${transTime}`);
-      console.log(`Pemesan    : ${customerName.trim()}`);
-      console.log(`Total      : ${formatRupiah(grandTotal)}`);
-      console.log(`Bayar      : ${formatRupiah(paymentAmount)}`);
-      console.log(`Kembalian  : ${formatRupiah(change)}`);
+      await sendQueue(transCode)
+        .then((kitchenStatus) => {
+          console.log(kitchenStatus);
+        })
+        .catch((err) => {
+          console.log(`Error: ${err.message}`);
+        });
+
       await rl.question("\nTekan ENTER untuk kembali ke Menu Utama...");
       return;
     } else if (action === "2") {
@@ -571,11 +619,9 @@ async function menuCart(rl) {
 
 // HISTORY TRANSAKSI
 async function menuHistoryTrans(rl) {
-  console.log("\n=======================================================");
   console.log(
-    `           HISTORY TRANSAKSI (${historyTrans.length} transaksi)`,
+    restoApp.getHeader(`HISTORY TRANSAKSI (${historyTrans.length} transaksi)`),
   );
-  console.log("=======================================================");
 
   if (historyTrans.length === 0) {
     console.log("Belum ada transaksi yang tercatat.");
@@ -603,37 +649,40 @@ async function menuHistoryTrans(rl) {
 async function main() {
   const rl = readline.createInterface({ input, output });
 
-  while (true) {
-    const totalItemCart = cart.reduce((sum, i) => sum + i.amount, 0);
-    console.log("\n=======================================================");
-    console.log(`        SELAMAT DATANG DI ${nameResto.toUpperCase()}`);
-    console.log("=======================================================");
-    console.log("1. Lihat Daftar Menu & Pesan");
-    console.log(`2. Keranjang Belanja (${totalItemCart} item)`);
-    console.log(`3. History Transaksi (${historyTrans.length} Transaksi)`);
-    console.log("0. Keluar");
-    console.log("-------------------------------------------------------");
+  try {
+    while (true) {
+      const totalItemCart = cart.reduce((sum, i) => sum + i.amount, 0);
+      console.log(restoApp.getHeader("SELAMAT DATANG"));
+      console.log("1. Lihat Daftar Menu & Pesan");
+      console.log(`2. Keranjang Belanja (${totalItemCart} item)`);
+      console.log(`3. History Transaksi (${historyTrans.length} Transaksi)`);
+      console.log("0. Keluar");
+      console.log("-------------------------------------------------------");
 
-    const choice = await rl.question("Pilih menu utama: ");
-    switch (choice) {
-      case "1":
-        await foodOrderMenu(rl);
-        break;
-      case "2":
-        await menuCart(rl);
-        break;
-      case "3":
-        await menuHistoryTrans(rl);
-        break;
-      case "0":
-        console.clear();
-        console.log("Terima kasih telah berkunjung ke Waroeng Steak & Shake!");
-        rl.close();
-        return;
-      default:
-        statusMsg = "\nPilihan tidak valid!\n";
-        break;
+      const choice = await rl.question("Pilih menu utama: ");
+      switch (choice) {
+        case "1":
+          await foodOrderMenu(rl);
+          break;
+        case "2":
+          await menuCart(rl);
+          break;
+        case "3":
+          await menuHistoryTrans(rl);
+          break;
+        case "0":
+          console.clear();
+          console.log(`Terima kasih telah berkunjung ke ${restoApp.name}!`);
+          rl.close();
+          return;
+        default:
+          console.log("\nPilihan tidak valid!");
+          break;
+      }
     }
+  } catch (error) {
+    console.error("\nTerjadi kesalahan pada sistem:", error.message);
+    rl.close();
   }
 }
 
