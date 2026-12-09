@@ -3,7 +3,7 @@ const { stdin: input, stdout: output } = require("process");
 
 // KONFIGURASI & DATA MENU
 const restoApp = {
-  name: "Waroeng Steak & Shake",
+  name: "Waroeng Steak & Shake Bogor",
   taxRate: 0.1,
   getHeader: function (title) {
     return `\n=======================================================\n   ${title} - ${this.name.toUpperCase()}\n=======================================================`;
@@ -13,6 +13,7 @@ const restoApp = {
   },
 };
 
+// MENU DARI WS KOTA BOGOR
 const categoryMenu = [
   {
     category: "Paket Puas Sendiri",
@@ -383,6 +384,44 @@ function formatRupiah(number) {
   return "Rp " + Math.round(number).toLocaleString("id-ID");
 }
 
+// FETCH API UNTUK INFO CUACA & REKOMENDASI MENU
+async function getWeatherRecom() {
+  // KOORDINAT AREA BOGOR
+  const url =
+    "https://api.open-meteo.com/v1/forecast?latitude=-6.5950&longitude=106.8166&current=temperature_2m,weather_code&timezone=Asia%2FJakarta";
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const temp = data.current.temperature_2m;
+    const code = data.current.weather_code;
+
+    // KODE CUACA WMO : 51-99 GERIMIS, HUJAN, ATAU BADAI
+    const isRainy = code >= 51 && code <= 99;
+    let condition = "Cerah / Berawan";
+    let recom =
+      "Cobain Tenderloin Double + Milkshake Special atau Lychee Squash Float.";
+
+    if (isRainy || temp < 25) {
+      condition = isRainy ? "Hujan / Gerimis" : "Sejuk / Dingin";
+      recom =
+        "Lagi dingin/hujan, pesan Chicken Double (Brown Sauce) + Hot Honey Lime / Cappucino.";
+    } else if (temp >= 30) {
+      condition = "Panas Terik";
+      recom =
+        "Lagi panas, pesan Puas Banget Chicken + Ice Lemon Tea / Ice Cream.";
+    }
+
+    return `INFO CUACA BOGOR : ${temp}°C (${condition})\nREKOMENDASI MENU  : ${recom}`;
+  } catch (error) {
+    return "REKOMENDASI MENU  : Cobain Steak Waroeng (Chicken, Sirloin, Udang) + Lychee Tea!";
+  }
+}
+
 // FUNGSI CHECKOUT & ANTRIAN
 function processCheckout(trxData, callback) {
   historyTrans.push(trxData);
@@ -608,7 +647,7 @@ async function menuCart(rl) {
     } else if (action === "3") {
       cart = [];
       console.log("\nKeranjang berhasil dikosongkan.");
-      return;
+      continue;
     } else if (action === "0") {
       return;
     } else {
@@ -650,9 +689,13 @@ async function main() {
   const rl = readline.createInterface({ input, output });
 
   try {
+    const weatherBanner = await getWeatherRecom();
+
     while (true) {
       const totalItemCart = cart.reduce((sum, i) => sum + i.amount, 0);
       console.log(restoApp.getHeader("SELAMAT DATANG"));
+      console.log(weatherBanner);
+      console.log("-------------------------------------------------------");
       console.log("1. Lihat Daftar Menu & Pesan");
       console.log(`2. Keranjang Belanja (${totalItemCart} item)`);
       console.log(`3. History Transaksi (${historyTrans.length} Transaksi)`);
