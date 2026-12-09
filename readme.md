@@ -73,7 +73,7 @@ Tugas weekly membuat command line interface program pemesanan makanan, penentuan
 ### A. Flowchart Menu Utama (`main`)
 
 ```mermaid
-flowchart TD
+flowchart LR
     s@{ shape: sm-circ, label: "start" }
     init@{ shape: hex, label: "DECLARE cart = [], historyTrans = []" }
     api@{ shape: rect, label: "weatherBanner <- AWAIT getWeatherRecom()" }
@@ -103,7 +103,7 @@ flowchart TD
 ### B. Sub-Flowchart Pemesanan Menu (`foodOrderMenu`)
 
 ```mermaid
-flowchart TD
+flowchart LR
     s@{ shape: sm-circ, label: "start foodOrderMenu" }
     kat@{ shape: lean-r, label: "Output Daftar Kategori & Input selectKat" }
     dk0@{ shape: diam, label: "selectKat == 0?" }
@@ -144,7 +144,7 @@ flowchart TD
 ### C. Sub-Flowchart Keranjang & Checkout (`menuCart`)
 
 ```mermaid
-flowchart TD
+flowchart LR
     s@{ shape: sm-circ, label: "start menuCart" }
     demp@{ shape: diam, label: "cart kosong?" }
     msemp@{ shape: lean-r, label: "Output: Keranjang masih kosong" }
