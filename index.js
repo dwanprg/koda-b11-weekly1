@@ -388,7 +388,7 @@ function formatRupiah(number) {
 async function getWeatherRecom() {
   // KOORDINAT AREA BOGOR
   const url =
-    "https://api.open-meteo.com/v1/forecast?latitude=-6.5950&longitude=106.8166&current=temperature_2m,weather_code&timezone=Asia%2FJakarta";
+    "https://api.open-meteo.com/v1/forecast?latitude=-6.570324153280059&longitude=106.80472488618987&current=temperature_2m,weather_code&timezone=Asia%2FJakarta";
 
   try {
     const response = await fetch(url);
@@ -416,7 +416,7 @@ async function getWeatherRecom() {
         "Lagi panas, pesan Puas Banget Chicken + Ice Lemon Tea / Ice Cream.";
     }
 
-    return `INFO CUACA BOGOR : ${temp}°C (${condition})\nREKOMENDASI MENU  : ${recom}`;
+    return `INFO CUACA BOGOR  : ${temp}°C (${condition})\nREKOMENDASI MENU  : ${recom}`;
   } catch (error) {
     return "REKOMENDASI MENU  : Cobain Steak Waroeng (Chicken, Sirloin, Udang) + Lychee Tea!";
   }
