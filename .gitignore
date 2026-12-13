@@ -14,3 +14,6 @@ Thumbs.db
 
 # Output aplikasi (Struk transaksi)
 receipts/
+
+# File catatan lokal
+index2.js
