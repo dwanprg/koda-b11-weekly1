@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Logs & cache npm
+npm-debug.log*
+*.log
+
+# File sistem Windows & macOS
+Thumbs.db
+.DS_Store
+
+# Output aplikasi (Struk transaksi)
+receipts/

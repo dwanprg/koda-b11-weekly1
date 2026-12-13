@@ -1,0 +1,33 @@
+{
+  "name": "koda-b11-weekly1",
+  "version": "1.0.0",
+  "description": "Tugas weekly membuat command line interface program pemesanan makanan, penentuan restonya harus terkenal, datanya diambil secara real, dan ketentuan tidak boleh sama. Mekanisme yang diharapkan meliputi pilihan menu utama, keranjang, dan history transaksi.",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "lint": "eslint ./src/*.js ./src/**/*.js",
+    "lint:fix": "eslint --fix ./src/*.js ./src/**/*.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dwanprg/koda-b11-weekly1.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/dwanprg/koda-b11-weekly1/issues"
+  },
+  "homepage": "https://github.com/dwanprg/koda-b11-weekly1#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  },
+  "dependencies": {
+    "moment": "^2.31.0"
+  }
+}
