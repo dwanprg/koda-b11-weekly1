@@ -1,7 +1,6 @@
 import readline from "readline/promises";
 import { stdin as input, stdout as output } from "process";
 import moment from "moment";
-
 import { restoApp } from "./config/appConfig.js";
 import { categoryMenu } from "./data/menu.js";
 import formatRupiah from "./utils/formatter.js";
@@ -9,43 +8,43 @@ import * as cartService from "./services/cartService.js";
 
 async function foodOrderMenu(rl) {
   while (true) {
-    console.log(restoApp.getHeader("PILIH KATEGORI MENU"));
+    console.log(restoApp.getHeader("SELECT MENU CATEGORY: "));
     categoryMenu.forEach((kat, index) => {
       console.log(`${index + 1}. ${kat.category} (${kat.items.length} menu)`);
     });
-    console.log("0. Kembali ke Menu Utama");
+    console.log("0. Back to Main Menu");
     console.log("-------------------------------------------------------");
 
-    const selectKat = Number(await rl.question("Pilih nomor kategori: "));
+    const selectKat = Number(await rl.question("Select a category number: "));
     if (selectKat === 0) return;
 
     const selectedCategory = categoryMenu[selectKat - 1];
     if (!selectedCategory) {
-      console.log("\nNomor kategori tidak valid!");
+      console.log("\nInvalid category number!");
       continue;
     }
 
     console.log("\n=======================================================");
-    console.log(`   KATEGORI: ${selectedCategory.category.toUpperCase()}`);
+    console.log(`   CATEGORY: ${selectedCategory.category.toUpperCase()}`);
     console.log("=======================================================");
 
     selectedCategory.items.forEach((item, index) => {
       console.log(`${index + 1}. ${item.name}`);
       console.log(
-        `   Harga: ${formatRupiah(item.price)} (Belum termasuk pajak 10%)`,
+        `   Price: ${formatRupiah(item.price)} (Not including a 10% tax)`,
       );
     });
-    console.log("0. Kembali ke Daftar Kategori");
+    console.log("0. Back to Category List");
     console.log("-------------------------------------------------------");
 
     const selectMenu = Number(
-      await rl.question("Pilih nomor menu yang ingin dipesan: "),
+      await rl.question("Select the menu number you would like to order: "),
     );
     if (selectMenu === 0) continue;
 
     const selectedMenu = selectedCategory.items[selectMenu - 1];
     if (!selectedMenu) {
-      console.log("\nNomor menu tidak valid!");
+      console.log("\nInvalid menu number!");
       continue;
     }
 
@@ -53,24 +52,24 @@ async function foodOrderMenu(rl) {
     let fullItemName = menuName;
 
     if (Array.isArray(option) && option.length > 0) {
-      console.log("\nPilih Varian:");
+      console.log("\nSelect Variant: ");
       option.forEach((opt, i) => console.log(`${i + 1}. ${opt}`));
 
       const selectOption = Number(
-        await rl.question(`Masukkan nomor varian (1-${option.length}): `),
+        await rl.question(`Enter the variant number (1-${option.length}): `),
       );
       if (
         selectOption < 1 ||
         selectOption > option.length ||
         isNaN(selectOption)
       ) {
-        console.log("\nPilihan varian tidak valid! Pesanan dibatalkan.");
+        console.log("\nInvalid variant selection! Order has been canceled.");
         continue;
       }
       fullItemName += ` [${option[selectOption - 1]}]`;
     }
 
-    const amount = Number(await rl.question("Masukkan jumlah porsi: "));
+    const amount = Number(await rl.question("Enter the number of servings:"));
     try {
       cartService.addToCart(
         selectedCategory.category,
@@ -79,28 +78,28 @@ async function foodOrderMenu(rl) {
         amount,
       );
       console.log(
-        `\nBerhasil menambahkan ${amount}x "${fullItemName}" ke keranjang!`,
+        `\nSuccessfully added ${amount}x "${fullItemName}" to the cart!`,
       );
     } catch (err) {
       console.log(`\n[Error Input]: ${err.message}`);
       continue;
     }
 
-    const lanjut = await rl.question("Ingin pesan menu lain? (y/n): ");
+    const lanjut = await rl.question(
+      "Would you like to order another menu? (y/n): ",
+    );
     if (lanjut.toLowerCase() !== "y") return;
   }
 }
 
 async function menuCart(rl) {
   while (true) {
-    console.log(restoApp.getHeader("KERANJANG ANDA"));
+    console.log(restoApp.getHeader("YOUR CART"));
     const currentCart = cartService.getCart();
 
     if (currentCart.length === 0) {
-      console.log(
-        "Keranjang masih kosong. Silakan pesan makanan terlebih dahulu.",
-      );
-      await rl.question("\nTekan ENTER untuk kembali ke Menu Utama...");
+      console.log("The cart is still empty. Please order food first.");
+      await rl.question("\nPress ENTER to return to the Main Menu...");
       return;
     }
 
@@ -115,34 +114,34 @@ async function menuCart(rl) {
     const { subtotal, tax, grandTotal } = cartService.getCartSummary();
 
     console.log("-------------------------------------------------------");
-    console.log(`Subtotal        : ${formatRupiah(subtotal)}`);
-    console.log(`Pajak Resto 10% : ${formatRupiah(tax)}`);
-    console.log(`TOTAL BAYAR     : ${formatRupiah(grandTotal)}`);
+    console.log(`SUB TOTAL           : ${formatRupiah(subtotal)}`);
+    console.log(`RESTO TAX 10%       : ${formatRupiah(tax)}`);
+    console.log(`GRAND TOTAL         : ${formatRupiah(grandTotal)}`);
     console.log("-------------------------------------------------------");
-    console.log("1. Checkout & Bayar Sekarang");
-    console.log("2. Hapus Item dari Keranjang");
-    console.log("3. Kosongkan Keranjang");
-    console.log("0. Kembali ke Menu Utama");
+    console.log("1. Checkout & Pay Now");
+    console.log("2. Remove Item from Cart");
+    console.log("3. Empty Cart");
+    console.log("0. Back to the Main Menu");
 
-    const action = await rl.question("Pilih aksi keranjang: ");
+    const action = await rl.question("Select a shopping cart action: ");
 
     if (action === "1") {
       let customerName;
       do {
         customerName = await rl.question(
-          "Masukkan nama customer (wajib diisi): ",
+          "Enter the customer's name (required):",
         );
         if (!customerName.trim())
-          console.log("\nNama customer tidak boleh kosong!");
+          console.log("\nThe customer name cannot be left blank!");
       } while (!customerName.trim());
 
       const paymentAmount = Number(
         await rl.question(
-          `Masukkan Uang Pembayaran (Min ${formatRupiah(grandTotal)}): `,
+          `Enter Payment Amount (Min ${formatRupiah(grandTotal)}): `,
         ),
       );
       if (isNaN(paymentAmount) || paymentAmount < Math.round(grandTotal)) {
-        console.log("\nUang pembayaran kurang atau tidak valid!");
+        console.log("\nThe payment amount is insufficient or invalid!");
         continue;
       }
 
@@ -166,28 +165,28 @@ async function menuCart(rl) {
         const kitchenStatus = await cartService.sendQueue(newTransaction.code);
         console.log(kitchenStatus);
       } catch (err) {
-        console.log(`\n[Error Transaksi]: ${err.message}`);
+        console.log(`\n[Transaction Error]: ${err.message}`);
       }
 
-      await rl.question("\nTekan ENTER untuk kembali ke Menu Utama...");
+      await rl.question("\nPress ENTER to return to the Main Menu...");
       return;
     } else if (action === "2") {
       const noDelete = Number(
-        await rl.question("Masukkan nomor item yang ingin dihapus: "),
+        await rl.question("Enter the item number you want to delete: "),
       );
       try {
         const deleted = cartService.removeFromCart(noDelete - 1);
-        console.log(`Item "${deleted.name}" berhasil dihapus.`);
+        console.log(`Item "${deleted.name}" was successfully deleted.`);
       } catch (err) {
-        console.log(`\n[Error Hapus]: ${err.message}`);
+        console.log(`\n[Delete Error]: ${err.message}`);
       }
     } else if (action === "3") {
       cartService.clearCart();
-      console.log("\nKeranjang berhasil dikosongkan.");
+      console.log("\nThe cart has been successfully emptied.");
     } else if (action === "0") {
       return;
     } else {
-      console.log("\nPilihan tidak valid!");
+      console.log("\nInvalid selection!");
     }
   }
 }
@@ -195,29 +194,29 @@ async function menuCart(rl) {
 async function menuHistoryTrans(rl) {
   const history = cartService.getHistory();
   console.log(
-    restoApp.getHeader(`HISTORY TRANSAKSI (${history.length} transaksi)`),
+    restoApp.getHeader(`TRANSACTION HISTORY (${history.length} transaction)`),
   );
 
   if (history.length === 0) {
-    console.log("Belum ada transaksi yang tercatat.");
+    console.log("No transactions have been recorded yet.");
   } else {
     history.forEach((trx, index) => {
       const totalItemTrx = trx.items.reduce((sum, i) => sum + i.amount, 0);
       console.log(
-        `\n${index + 1}. Kode Struk: ${trx.code} | Waktu: ${trx.time}`,
+        `\n${index + 1}. Receipt Code: ${trx.code} | Time: ${trx.time}`,
       );
-      console.log(`   Pemesan: ${trx.customer} (${totalItemTrx} item)`);
+      console.log(`   Customer: ${trx.customer} (${totalItemTrx} item)`);
       trx.items.forEach((item) => {
         console.log(
           `   - ${item.amount}x ${item.name} (${formatRupiah(item.price * item.amount)})`,
         );
       });
       console.log(
-        `   Total Pembayaran: ${formatRupiah(trx.total)} (Tunai: ${formatRupiah(trx.pay)}, Kembali: ${formatRupiah(trx.change)})`,
+        `   Total Payment: ${formatRupiah(trx.total)} (Cash: ${formatRupiah(trx.pay)}, Change: ${formatRupiah(trx.change)})`,
       );
     });
   }
-  await rl.question("\nTekan ENTER untuk kembali ke Menu Utama...");
+  await rl.question("\nPress ENTER to return to the Main Menu...");
 }
 
 async function main() {
@@ -232,16 +231,16 @@ async function main() {
         .reduce((sum, i) => sum + i.amount, 0);
       const historyCount = cartService.getHistory().length;
 
-      console.log(restoApp.getHeader("SELAMAT DATANG"));
+      console.log(restoApp.getHeader("WELCOME"));
       console.log(weatherBanner);
       console.log("-------------------------------------------------------");
-      console.log("1. Lihat Daftar Menu & Pesan");
-      console.log(`2. Keranjang Belanja (${totalItemCart} item)`);
-      console.log(`3. History Transaksi (${historyCount} Transaksi)`);
-      console.log("0. Keluar");
+      console.log("1. View the Menu & Order");
+      console.log(`2. Shopping Cart (${totalItemCart} item)`);
+      console.log(`3. Transaction History (${historyCount} Transaction)`);
+      console.log("0. Exit");
       console.log("-------------------------------------------------------");
 
-      const choice = await rl.question("Pilih menu utama: ");
+      const choice = await rl.question("Select a main menu item: ");
       switch (choice) {
         case "1":
           await foodOrderMenu(rl);
@@ -254,21 +253,21 @@ async function main() {
           break;
         case "0":
           console.clear();
-          console.log(`Terima kasih telah berkunjung ke ${restoApp.name}!`);
+          console.log(`Thank you for visiting ${restoApp.name}!`);
           rl.close();
           return;
         default:
-          console.log("\nPilihan tidak valid!");
+          console.log("\nInvalid selection!");
           break;
       }
     }
   } catch (error) {
     if (error.code === "ABORT_ERR") {
       console.log(
-        `\n\nProgram dihentikan (Ctrl+C). Terima kasih telah berkunjung ke ${restoApp.name}!`,
+        `\n\nThe program has been terminated (Ctrl+C). Thank you for visiting ${restoApp.name}!`,
       );
     } else {
-      console.error("\nTerjadi kesalahan fatal pada sistem:", error);
+      console.error("\nA fatal error has occurred in the system:", error);
     }
   } finally {
     rl.close();
