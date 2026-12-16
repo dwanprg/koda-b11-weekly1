@@ -1,14 +1,15 @@
-import readline from "readline/promises";
-import { stdin as input, stdout as output } from "process";
 import moment from "moment";
+import { stdin as input, stdout as output } from "process";
+import readline from "readline/promises";
 import { restoApp } from "./config/appConfig.js";
 import { categoryMenu } from "./data/menu.js";
-import formatRupiah from "./utils/formatter.js";
 import * as cartService from "./services/cartService.js";
+import formatRupiah from "./utils/formatter.js";
 
 async function foodOrderMenu(rl) {
+  console.clear();
   while (true) {
-    console.log(restoApp.getHeader("SELECT MENU CATEGORY: "));
+    console.log(restoApp.getHeader("SELECT MENU CATEGORY"));
     categoryMenu.forEach((kat, index) => {
       console.log(`${index + 1}. ${kat.category} (${kat.items.length} menu)`);
     });
@@ -16,6 +17,7 @@ async function foodOrderMenu(rl) {
     console.log("-------------------------------------------------------");
 
     const selectKat = Number(await rl.question("Select a category number: "));
+    console.clear();
     if (selectKat === 0) return;
 
     const selectedCategory = categoryMenu[selectKat - 1];
@@ -40,6 +42,7 @@ async function foodOrderMenu(rl) {
     const selectMenu = Number(
       await rl.question("Select the menu number you would like to order: "),
     );
+    console.clear();
     if (selectMenu === 0) continue;
 
     const selectedMenu = selectedCategory.items[selectMenu - 1];
@@ -52,12 +55,14 @@ async function foodOrderMenu(rl) {
     let fullItemName = menuName;
 
     if (Array.isArray(option) && option.length > 0) {
-      console.log("\nSelect Variant: ");
+      console.log(restoApp.getHeader(`VARIANT: ${menuName}`));
       option.forEach((opt, i) => console.log(`${i + 1}. ${opt}`));
+      console.log("-------------------------------------------------------");
 
       const selectOption = Number(
         await rl.question(`Enter the variant number (1-${option.length}): `),
       );
+      console.clear();
       if (
         selectOption < 1 ||
         selectOption > option.length ||
@@ -69,7 +74,13 @@ async function foodOrderMenu(rl) {
       fullItemName += ` [${option[selectOption - 1]}]`;
     }
 
-    const amount = Number(await rl.question("Enter the number of servings:"));
+    console.log(restoApp.getHeader("ORDER QUANTITY"));
+    console.log(`Selected Menu : ${fullItemName}`);
+    console.log(`Price         : ${formatRupiah(menuPrice)} (excl. 10% tax)`);
+    console.log("-------------------------------------------------------");
+
+    const amount = Number(await rl.question("Enter the number of servings: "));
+    console.clear();
     try {
       cartService.addToCart(
         selectedCategory.category,
@@ -88,11 +99,13 @@ async function foodOrderMenu(rl) {
     const lanjut = await rl.question(
       "Would you like to order another menu? (y/n): ",
     );
+    console.clear();
     if (lanjut.toLowerCase() !== "y") return;
   }
 }
 
 async function menuCart(rl) {
+  console.clear();
   while (true) {
     console.log(restoApp.getHeader("YOUR CART"));
     const currentCart = cartService.getCart();
@@ -100,6 +113,7 @@ async function menuCart(rl) {
     if (currentCart.length === 0) {
       console.log("The cart is still empty. Please order food first.");
       await rl.question("\nPress ENTER to return to the Main Menu...");
+      console.clear();
       return;
     }
 
@@ -124,15 +138,21 @@ async function menuCart(rl) {
     console.log("0. Back to the Main Menu");
 
     const action = await rl.question("Select a shopping cart action: ");
+    console.clear();
 
     if (action === "1") {
+      console.log(restoApp.getHeader("CHECKOUT & PAYMENT"));
+      console.log(`GRAND TOTAL : ${formatRupiah(grandTotal)}`);
+      console.log("-------------------------------------------------------");
+
       let customerName;
       do {
         customerName = await rl.question(
-          "Enter the customer's name (required):",
+          "Enter the customer's name (required): ",
         );
-        if (!customerName.trim())
+        if (!customerName.trim()) {
           console.log("\nThe customer name cannot be left blank!");
+        }
       } while (!customerName.trim());
 
       const paymentAmount = Number(
@@ -140,6 +160,7 @@ async function menuCart(rl) {
           `Enter Payment Amount (Min ${formatRupiah(grandTotal)}): `,
         ),
       );
+      console.clear();
       if (isNaN(paymentAmount) || paymentAmount < Math.round(grandTotal)) {
         console.log("\nThe payment amount is insufficient or invalid!");
         continue;
@@ -169,14 +190,22 @@ async function menuCart(rl) {
       }
 
       await rl.question("\nPress ENTER to return to the Main Menu...");
+      console.clear();
       return;
     } else if (action === "2") {
+      console.log(restoApp.getHeader("REMOVE ITEM"));
+      currentCart.forEach((item, index) => {
+        console.log(`${index + 1}. ${item.name} (${item.amount}x)`);
+      });
+      console.log("-------------------------------------------------------");
+
       const noDelete = Number(
         await rl.question("Enter the item number you want to delete: "),
       );
+      console.clear();
       try {
         const deleted = cartService.removeFromCart(noDelete - 1);
-        console.log(`Item "${deleted.name}" was successfully deleted.`);
+        console.log(`\nItem "${deleted.name}" was successfully deleted.`);
       } catch (err) {
         console.log(`\n[Delete Error]: ${err.message}`);
       }
@@ -192,6 +221,7 @@ async function menuCart(rl) {
 }
 
 async function menuHistoryTrans(rl) {
+  console.clear();
   const history = cartService.getHistory();
   console.log(
     restoApp.getHeader(`TRANSACTION HISTORY (${history.length} transaction)`),
@@ -217,6 +247,7 @@ async function menuHistoryTrans(rl) {
     });
   }
   await rl.question("\nPress ENTER to return to the Main Menu...");
+  console.clear();
 }
 
 async function main() {
@@ -224,6 +255,7 @@ async function main() {
 
   try {
     const weatherBanner = await cartService.getWeatherRecom();
+    console.clear();
 
     while (true) {
       const totalItemCart = cartService
@@ -241,6 +273,7 @@ async function main() {
       console.log("-------------------------------------------------------");
 
       const choice = await rl.question("Select a main menu item: ");
+      console.clear();
       switch (choice) {
         case "1":
           await foodOrderMenu(rl);
@@ -252,9 +285,7 @@ async function main() {
           await menuHistoryTrans(rl);
           break;
         case "0":
-          console.clear();
           console.log(`Thank you for visiting ${restoApp.name}!`);
-          rl.close();
           return;
         default:
           console.log("\nInvalid selection!");
@@ -262,12 +293,13 @@ async function main() {
       }
     }
   } catch (error) {
+    console.clear();
     if (error.code === "ABORT_ERR") {
       console.log(
-        `\n\nThe program has been terminated (Ctrl+C). Thank you for visiting ${restoApp.name}!`,
+        `The program has been terminated (Ctrl+C). Thank you for visiting ${restoApp.name}!`,
       );
     } else {
-      console.error("\nA fatal error has occurred in the system:", error);
+      console.error("A fatal error has occurred in the system:", error);
     }
   } finally {
     rl.close();
