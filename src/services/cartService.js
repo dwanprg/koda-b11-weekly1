@@ -6,7 +6,7 @@ import formatRupiah from "../utils/formatter.js";
 let cart = [];
 let historyTrans = [];
 
-// Fetch API Cuaca & Rekomendasi Menu
+// Fetch Weather API & Menu Recommendation
 export async function getWeatherRecom() {
   try {
     const response = await fetch(weatherApiConfig.url);
@@ -19,34 +19,34 @@ export async function getWeatherRecom() {
     const code = data.current.weather_code;
 
     const isRainy = code >= 51 && code <= 99;
-    let condition = "Cerah / Berawan";
+    let condition = "Sunny / Cloudy";
     let recom =
-      "Cobain Tenderloin Double + Milkshake Special atau Lychee Squash Float.";
+      "Try Tenderloin Double + Milkshake Special or Lychee Squash Float.";
 
     if (isRainy || temp < 25) {
-      condition = isRainy ? "Hujan / Gerimis" : "Sejuk / Dingin";
+      condition = isRainy ? "Rainy / Drizzle" : "Cool / Cold";
       recom =
-        "Lagi dingin/hujan, pesan Chicken Double (Brown Sauce) + Hot Honey Lime / Cappucino.";
+        "It's cool/rainy, try Chicken Double (Brown Sauce) + Hot Honey Lime / Cappucino.";
     } else if (temp >= 30) {
-      condition = "Panas Terik";
+      condition = "Hot / Sunny";
       recom =
-        "Lagi panas, pesan Puas Banget Chicken + Ice Lemon Tea / Ice Cream.";
+        "It's hot outside, try Puas Banget Chicken + Ice Lemon Tea / Ice Cream.";
     }
 
-    return `INFO CUACA BOGOR  : ${temp}°C (${condition})\nREKOMENDASI MENU  : ${recom}`;
+    return `BOGOR WEATHER INFO  : ${temp}°C (${condition})\nMENU RECOMMENDATION : ${recom}`;
   } catch {
-    return "REKOMENDASI MENU  : Cobain Steak Waroeng (Chicken, Sirloin, Udang) + Lychee Tea!";
+    return "MENU RECOMMENDATION : Try Steak Waroeng - Chicken, Sirloin, Udang + Lychee Tea!";
   }
 }
 
-// Manajemen Keranjang dengan Error Handling
+// Cart Management with Error Handling
 export function getCart() {
   return cart;
 }
 
 export function addToCart(category, name, price, amount) {
   if (typeof amount !== "number" || isNaN(amount) || amount <= 0) {
-    throw new Error("Jumlah porsi harus berupa angka dan lebih dari 0!");
+    throw new Error("The number of servings must be a number greater than 0!");
   }
 
   const existingItem = cart.find((item) => item.name === name);
@@ -59,7 +59,7 @@ export function addToCart(category, name, price, amount) {
 
 export function removeFromCart(index) {
   if (isNaN(index) || index < 0 || index >= cart.length) {
-    throw new Error("Nomor item keranjang tidak valid!");
+    throw new Error("Invalid cart item number!");
   }
   return cart.splice(index, 1)[0];
 }
@@ -78,7 +78,7 @@ export function getCartSummary() {
   return { subtotal, tax, grandTotal };
 }
 
-// Checkout, Simpan Struk via Internal Package (fs), & Antrian Dapur
+// Checkout, Save Receipt via Internal Package (fs), & Kitchen Queue
 export function getHistory() {
   return historyTrans;
 }
@@ -87,7 +87,7 @@ export async function processCheckout(trxData, callback) {
   historyTrans.push(trxData);
   clearCart();
 
-  // Menggunakan internal package 'fs' & 'path' untuk membuat folder & file struk .txt
+  // Use internal 'fs' & 'path' packages to create folder & .txt receipt file
   const receiptDir = path.resolve("receipts");
   await fs.mkdir(receiptDir, { recursive: true });
 
@@ -100,17 +100,17 @@ export async function processCheckout(trxData, callback) {
   const receiptContent = `=======================================
 ${restoApp.name.toUpperCase()}
 =======================================
-Kode Struk : ${trxData.code}
-Waktu      : ${trxData.time}
-Pemesan    : ${trxData.customer}
+Receipt Code : ${trxData.code}
+Time         : ${trxData.time}
+Customer     : ${trxData.customer}
 ---------------------------------------
 ${itemLines}
 ---------------------------------------
-Subtotal   : ${formatRupiah(trxData.subtotal)}
-Pajak 10%  : ${formatRupiah(trxData.tax)}
-Total      : ${formatRupiah(trxData.total)}
-Bayar      : ${formatRupiah(trxData.pay)}
-Kembalian  : ${formatRupiah(trxData.change)}
+Subtotal     : ${formatRupiah(trxData.subtotal)}
+Tax 10%      : ${formatRupiah(trxData.tax)}
+Total        : ${formatRupiah(trxData.total)}
+Payment      : ${formatRupiah(trxData.pay)}
+Change       : ${formatRupiah(trxData.change)}
 =======================================`;
 
   const filePath = path.join(receiptDir, `${trxData.code}.txt`);
@@ -122,24 +122,24 @@ Kembalian  : ${formatRupiah(trxData.change)}
 }
 
 export function printReceipt(trx, filePath) {
-  console.log("\nTRANSAKSI BERHASIL! STRUK PEMBAYARAN:");
-  console.log(`Kode Struk : ${trx.code}`);
-  console.log(`Waktu      : ${trx.time}`);
-  console.log(`Pemesan    : ${trx.customer}`);
-  console.log(`Total      : ${formatRupiah(trx.total)}`);
-  console.log(`Bayar      : ${formatRupiah(trx.pay)}`);
-  console.log(`Kembalian  : ${formatRupiah(trx.change)}`);
-  console.log(`File Struk : Tersimpan di ${filePath}`);
+  console.log("\nTRANSACTION SUCCESSFUL! PAYMENT RECEIPT:");
+  console.log(`Receipt Code : ${trx.code}`);
+  console.log(`Time         : ${trx.time}`);
+  console.log(`Customer     : ${trx.customer}`);
+  console.log(`Total        : ${formatRupiah(trx.total)}`);
+  console.log(`Payment      : ${formatRupiah(trx.pay)}`);
+  console.log(`Change       : ${formatRupiah(trx.change)}`);
+  console.log(`Receipt File : Saved at ${filePath}`);
 }
 
 export function sendQueue(code) {
   return new Promise((resolve, reject) => {
     if (!code) {
-      reject(new Error("Kode transaksi tidak valid!"));
+      reject(new Error("Invalid transaction code!"));
       return;
     }
     setTimeout(() => {
-      resolve(`\nPesanan ${code} sudah masuk antrian masak!`);
+      resolve(`\nOrder ${code} has entered the cooking queue!`);
     }, 1000);
   });
 }
