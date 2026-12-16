@@ -1,4 +1,4 @@
-## WEEKLY 1
+## WEEKLY 2
 
 Tugas weekly membuat command line interface program pemesanan makanan, penentuan restonya harus terkenal, datanya diambil secara real, dan ketentuan tidak boleh sama. Mekanisme yang diharapkan meliputi pilihan menu utama, keranjang, dan history transaksi.
 
@@ -6,71 +6,79 @@ Tugas weekly membuat command line interface program pemesanan makanan, penentuan
 
 ---
 
-## Cara Menjalankan Program
+## Struktur Folder
 
-1. Pastikan **Node.js** sudah terinstall (minimal v18 untuk fitur `fetch()`, diuji pada v21.14.0).
-2. Pastikan di `package.json` tidak ada `"type": "module"` karena kode ini memakai CommonJS (`require`).
-3. Jalankan di terminal:
+```text
+koda-b11-weekly1/
+├── .gitignore
+├── eslint.config.js
+├── package.json
+├── package-lock.json
+├── readme.md
+├── receipts/            # hasil struk .txt (otomatis dibuat waktu checkout)
+└── src/
+    ├── index.js         # file utama CLI (menu, navigasi, input user)
+    ├── config/
+    │   └── appConfig.js # nama resto, pajak 10%, URL API cuaca
+    ├── data/
+    │   └── menu.js      # data 14 kategori & 109 menu
+    ├── services/
+    │   └── cartService.js # logika cuaca, keranjang, checkout, struk & antrian
+    └── utils/
+        └── formatter.js # format angka ke Rupiah
+```
+
+## Cara Menjalankan
+
+1. Pastikan sudah install Node.js (disarankan v20+ biar aman sama ESLint).
+2. Install package dulu:
    ```bash
-   node index.js
+   npm install
+   ```
+3. Karena proyek ini pakai ESModule (`"type": "module"`), jalankan dengan:
+   ```bash
+   npm start
    ```
 
----
+Script lain yang bisa dipakai:
+- `npm run dev` — jalanin program pakai mode `--watch` (auto reload)
+- `npm run lint` — cek error/gaya penulisan pakai ESLint
+- `npm run lint:fix` — rapikan error ESLint otomatis
 
-## 1. Notasi Deskriptif
+## Alur Program
 
-### A. Alur Utama Program (`main`)
+### 1. Notasi Deskriptif
 
-1. Mulai.
-2. Siapkan interface `readline`, data restoran **Waroeng Steak & Shake Bogor** (`restoApp`), 14 kategori menu (`categoryMenu`), array `cart`, dan array `historyTrans`.
-3. Ambil info cuaca Bogor lewat API Open-Meteo (`getWeatherRecom`) untuk membuat rekomendasi menu (`weatherBanner`).
-4. Tampilkan header `SELAMAT DATANG - WAROENG STEAK & SHAKE BOGOR`, info cuaca & rekomendasi menu, serta pilihan menu utama:
-   - `1`: Lihat Daftar Menu & Pesan
-   - `2`: Keranjang Belanja
-   - `3`: History Transaksi
-   - `0`: Keluar
-5. Baca input pilihan menu utama (`choice`).
-6. Jika `choice == "1"`, jalankan `foodOrderMenu()`, lalu kembali ke langkah 4.
-7. Jika `choice == "2"`, jalankan `menuCart()`, lalu kembali ke langkah 4.
-8. Jika `choice == "3"`, jalankan `menuHistoryTrans()`, lalu kembali ke langkah 4.
-9. Jika `choice == "0"`, bersihkan layar terminal, tampilkan pesan terima kasih, tutup `readline`, dan selesai.
-10. Jika input selain itu, tampilkan pesan _"Pilihan tidak valid!"_, lalu kembali ke langkah 4.
+**Menu Utama (`main`)**
+1. Mulai program, siapkan `readline`, config resto, data menu, `cart`, dan `historyTrans`.
+2. Ambil data cuaca Bogor dari API Open-Meteo buat bikin rekomendasi menu.
+3. Tampilkan header, info cuaca, rekomendasi menu, dan pilihan:
+   - `1` View the Menu & Order
+   - `2` Shopping Cart
+   - `3` Transaction History
+   - `0` Exit
+4. Jalankan fungsi sesuai pilihan user. Kalau pilih `0`, tampilkan pesan terima kasih, tutup `readline`, selesai. Kalau input ngaco, kasih pesan *"Invalid selection!"* lalu ulangi menu utama.
 
-### B. Alur Pemesanan Menu (`foodOrderMenu`)
+**Pemesanan Menu (`foodOrderMenu`)**
+1. Tampilkan 14 kategori menu (`0` buat balik ke menu utama).
+2. Pilih kategori, lalu tampilkan daftar menu dan harganya (belum termasuk pajak 10%).
+3. Pilih menu. Kalau menunya punya varian (`option`), user wajib pilih varian dulu.
+4. Masukkan jumlah porsi. Dicek dulu lewat `addToCart()` — kalau bukan angka atau `<= 0`, lempar error.
+5. Kalau item dengan nama dan varian yang sama udah ada di `cart`, tinggal tambah jumlahnya. Kalau belum, masukin sebagai item baru.
+6. Tanya mau pesan lagi (`y/n`). Kalau `y`, balik ke pilih kategori; selain itu balik ke menu utama.
 
-1. Mulai.
-2. Tampilkan 14 kategori menu dan opsi `0` untuk kembali.
-3. Masukkan nomor kategori (`selectKat`). Jika `0`, kembali ke menu utama. Jika tidak valid, tampilkan _"Nomor kategori tidak valid!"_ dan ulangi langkah 2.
-4. Tampilkan daftar item menu beserta harganya di kategori tersebut.
-5. Masukkan nomor menu (`selectMenu`). Jika `0`, kembali ke langkah 2. Jika tidak valid, tampilkan _"Nomor menu tidak valid!"_ dan ulangi langkah 2.
-6. Jika menu punya varian (`option`), tampilkan pilihan varian dan minta input nomor varian (`selectOption`). Jika salah, batalkan dan kembali ke langkah 2.
-7. Masukkan jumlah porsi (`amount`). Jika `<= 0` atau bukan angka, tampilkan pesan error dan kembali ke langkah 2.
-8. Cek apakah item dengan nama dan varian yang sama sudah ada di `cart`:
-   - Jika sudah ada, tambahkan jumlah porsinya (`amount`).
-   - Jika belum ada, masukkan item baru ke array `cart`.
-9. Tanya _"Ingin pesan menu lain? (y/n)"_ (`lanjut`). Jika `"y"`, ulangi dari langkah 2. Jika tidak, kembali ke menu utama.
+**Keranjang & Checkout (`menuCart`)**
+1. Kalau `cart` kosong, tampilkan pesan kosong dan tunggu ENTER buat balik ke menu utama.
+2. Kalau ada isi, hitung `subtotal`, pajak 10% (`tax`), dan `grandTotal` lalu tampilkan semua rinciannya.
+3. User pilih aksi:
+   - `1` Checkout & Pay Now: input nama pemesan (wajib diisi), input uang bayar (minimal sebesar `grandTotal`), buat kode struk `WS-xxxxx` & timestamp pakai `moment`, simpan ke `historyTrans`, kosongkan `cart`, simpan struk `.txt` ke folder `receipts/`, cetak struk, lalu simulasi masuk antrian dapur.
+   - `2` Remove Item from Cart: hapus 1 item berdasarkan nomor urut.
+   - `3` Empty Cart: kosongkan semua isi keranjang.
+   - `0` Back to the Main Menu.
 
-### C. Alur Keranjang & Checkout (`menuCart`)
+### 2. Flowchart
 
-1. Mulai.
-2. Cek apakah `cart` kosong. Jika kosong, tampilkan pesan keranjang kosong dan kembali ke menu utama setelah menekan ENTER.
-3. Hitung `subtotal`, pajak 10% (`tax`), dan `grandTotal` (`subtotal + tax`), lalu tampilkan rinciannya.
-4. Tampilkan pilihan aksi (`action`): `1` (Checkout & Bayar Sekarang), `2` (Hapus Item), `3` (Kosongkan Keranjang), atau `0` (Kembali ke Menu Utama).
-5. Jika `action == "1"` (Checkout):
-   - Input nama customer (`customerName`) sampai tidak kosong.
-   - Input uang pembayaran (`paymentAmount`). Jika kurang dari `grandTotal` atau tidak valid, tampilkan pesan error dan ulangi langkah 2.
-   - Hitung kembalian (`change`) dan buat kode struk (`WS-xxxxx`).
-   - Jalankan `processCheckout()` untuk menyimpan transaksi ke `historyTrans`, mengosongkan `cart`, dan mencetak struk (`printReceipt`).
-   - Jalankan `sendQueue()` untuk simulasi antrian dapur, lalu kembali ke menu utama setelah menekan ENTER.
-6. Jika `action == "2"`, masukkan nomor item yang ingin dihapus dari `cart`, lalu kembali ke langkah 2.
-7. Jika `action == "3"`, kosongkan array `cart`, lalu kembali ke langkah 2.
-8. Jika `action == "0"`, kembali ke menu utama.
-
----
-
-## 2. Flowchart (Diagram Alir)
-
-### A. Flowchart Menu Utama (`main`)
+**Menu Utama (`main`)**
 
 ```mermaid
 flowchart LR
@@ -85,8 +93,8 @@ flowchart LR
     p1@{ shape: rect, label: "AWAIT foodOrderMenu(rl)" }
     p2@{ shape: rect, label: "AWAIT menuCart(rl)" }
     p3@{ shape: rect, label: "AWAIT menuHistoryTrans(rl)" }
-    err@{ shape: lean-r, label: "Output: Pilihan tidak valid!" }
-    bye@{ shape: lean-r, label: "Output: Terima kasih & rl.close()" }
+    err@{ shape: lean-r, label: "Output: Invalid selection!" }
+    bye@{ shape: lean-r, label: "Output: Thank you & rl.close()" }
     s2@{ shape: framed-circle, label: "stop" }
 
     s --> init --> api --> menu --> d1
@@ -100,7 +108,7 @@ flowchart LR
     d0 -- Tidak --> err --> menu
 ```
 
-### B. Sub-Flowchart Pemesanan Menu (`foodOrderMenu`)
+**Pemesanan Menu (`foodOrderMenu`)**
 
 ```mermaid
 flowchart LR
@@ -116,7 +124,7 @@ flowchart LR
     dvv@{ shape: diam, label: "selectOption valid?" }
     qty@{ shape: lean-r, label: "Input amount" }
     dqv@{ shape: diam, label: "amount > 0?" }
-    add@{ shape: rect, label: "Tambah / Update item ke cart" }
+    add@{ shape: rect, label: "addToCart()" }
     lagi@{ shape: lean-r, label: "Input lanjut (y/n)" }
     dlagi@{ shape: diam, label: "lanjut == 'y'?" }
     ret@{ shape: framed-circle, label: "return" }
@@ -141,14 +149,14 @@ flowchart LR
     dlagi -- Tidak --> ret
 ```
 
-### C. Sub-Flowchart Keranjang & Checkout (`menuCart`)
+**Keranjang & Checkout (`menuCart`)**
 
 ```mermaid
 flowchart LR
     s@{ shape: sm-circ, label: "start menuCart" }
     demp@{ shape: diam, label: "cart kosong?" }
-    msemp@{ shape: lean-r, label: "Output: Keranjang masih kosong" }
-    calc@{ shape: rect, label: "Hitung subtotal, tax (10%), grandTotal" }
+    msemp@{ shape: lean-r, label: "Output: Cart is empty" }
+    calc@{ shape: rect, label: "getCartSummary()" }
     act@{ shape: lean-r, label: "Output Cart & Input action (1/2/3/0)" }
     da1@{ shape: diam, label: "action == '1'?" }
     da2@{ shape: diam, label: "action == '2'?" }
@@ -158,9 +166,9 @@ flowchart LR
     dname@{ shape: diam, label: "customerName kosong?" }
     cpay@{ shape: lean-r, label: "Input paymentAmount" }
     dpay@{ shape: diam, label: "paymentAmount >= grandTotal?" }
-    trx@{ shape: rect, label: "processCheckout(printReceipt) & AWAIT sendQueue()" }
-    del@{ shape: rect, label: "Hapus 1 item dari cart" }
-    clr@{ shape: rect, label: "cart <- []" }
+    trx@{ shape: rect, label: "processCheckout(save .txt, printReceipt) & AWAIT sendQueue()" }
+    del@{ shape: rect, label: "removeFromCart()" }
+    clr@{ shape: rect, label: "clearCart()" }
     ret@{ shape: framed-circle, label: "return" }
 
     s --> demp
@@ -180,9 +188,7 @@ flowchart LR
     da0 -- Tidak --> demp
 ```
 
----
-
-## 3. Pseudo-code
+### 3. Pseudo-code
 
 ```text
 PROGRAM PemesananWaroengSteakBogor
@@ -201,143 +207,37 @@ FUNCTION calculateTax(subtotal : DOUBLE) : DOUBLE
 ENDFUNCTION
 
 FUNCTION getWeatherRecom() : STRING
-    DECLARE temp : DOUBLE
-    DECLARE code : INTEGER
-    DECLARE condition : STRING
-    DECLARE recom : STRING
-
     TRY
-        FETCH data FROM "https://api.open-meteo.com/v1/forecast (Koordinat Bogor)"
+        FETCH data FROM "https://api.open-meteo.com/v1/forecast (Bogor)"
         temp <- data.current.temperature_2m
         code <- data.current.weather_code
 
         IF (code >= 51 AND code <= 99) OR temp < 25 THEN
-            condition <- "Hujan / Sejuk"
-            recom <- "Lagi dingin/hujan, pesan Chicken Double (Brown Sauce) + Hot Honey Lime / Cappucino."
+            condition <- "Rainy / Cool"
+            recom <- "Try Chicken Double (Brown Sauce) + Hot Honey Lime / Cappucino."
         ELSE IF temp >= 30 THEN
-            condition <- "Panas Terik"
-            recom <- "Lagi panas, pesan Puas Banget Chicken + Ice Lemon Tea / Ice Cream."
+            condition <- "Hot / Sunny"
+            recom <- "Try Puas Banget Chicken + Ice Lemon Tea / Ice Cream."
         ELSE
-            condition <- "Cerah / Berawan"
-            recom <- "Cobain Tenderloin Double + Milkshake Special atau Lychee Squash Float."
+            condition <- "Sunny / Cloudy"
+            recom <- "Try Tenderloin Double + Milkshake Special or Lychee Squash Float."
         ENDIF
 
-        RETURN "INFO CUACA BOGOR : " + temp + "°C (" + condition + ") | REKOMENDASI MENU : " + recom
+        RETURN "BOGOR WEATHER INFO : " + temp + "°C (" + condition + ") | MENU RECOMMENDATION : " + recom
     CATCH error
-        RETURN "REKOMENDASI MENU : Cobain Steak Waroeng (Chicken, Sirloin, Udang) + Lychee Tea!"
+        RETURN "MENU RECOMMENDATION : Try Steak Waroeng - Chicken, Sirloin, Udang + Lychee Tea!"
     ENDTRY
 ENDFUNCTION
 
-FUNCTION foodOrderMenu()
-    DECLARE selectKat : INTEGER
-    DECLARE selectMenu : INTEGER
-    DECLARE selectOption : INTEGER
-    DECLARE amount : INTEGER
-    DECLARE lanjut : STRING
-
-    WHILE TRUE DO
-        OUTPUT "Daftar Kategori Menu"
-        INPUT selectKat
-
-        IF selectKat == 0 THEN
-            RETURN
-        ENDIF
-
-        IF categoryMenu[selectKat - 1] == NULL THEN
-            OUTPUT "Nomor kategori tidak valid!"
-        ELSE
-            OUTPUT "Daftar Menu dalam Kategori"
-            INPUT selectMenu
-
-            IF selectMenu != 0 AND selectedMenu != NULL THEN
-                IF selectedMenu.option != NULL THEN
-                    OUTPUT "Daftar Varian"
-                    INPUT selectOption
-                    IF selectOption < 1 OR selectOption > LENGTH(selectedMenu.option) THEN
-                        OUTPUT "Pilihan varian tidak valid! Pesanan dibatalkan."
-                    ENDIF
-                ENDIF
-
-                INPUT amount
-                IF amount <= 0 THEN
-                    OUTPUT "Jumlah porsi harus lebih dari 0!"
-                ELSE
-                    cart <- cart + { category, name, price, amount }
-                    OUTPUT "Berhasil menambahkan ke keranjang!"
-                    INPUT lanjut
-                    IF lanjut != "y" THEN
-                        RETURN
-                    ENDIF
-                ENDIF
-            ENDIF
-        ENDIF
-    ENDWHILE
-ENDFUNCTION
-
-FUNCTION menuCart()
-    DECLARE subtotal : DOUBLE
-    DECLARE tax : DOUBLE
-    DECLARE grandTotal : DOUBLE
-    DECLARE action : STRING
-    DECLARE customerName : STRING
-    DECLARE paymentAmount : DOUBLE
-    DECLARE change : DOUBLE
-
-    WHILE TRUE DO
-        IF LENGTH(cart) == 0 THEN
-            OUTPUT "Keranjang masih kosong. Silakan pesan makanan terlebih dahulu."
-            RETURN
-        ENDIF
-
-        subtotal <- 0
-        FOR EACH item IN cart DO
-            subtotal <- subtotal + (item.price * item.amount)
-        ENDFOR
-
-        tax <- calculateTax(subtotal)
-        grandTotal <- subtotal + tax
-
-        OUTPUT subtotal, tax, grandTotal
-        INPUT action
-
-        IF action == "1" THEN
-            REPEAT
-                INPUT customerName
-            UNTIL customerName != ""
-
-            INPUT paymentAmount
-            IF paymentAmount >= ROUND(grandTotal) THEN
-                change <- paymentAmount - ROUND(grandTotal)
-                historyTrans <- historyTrans + { code, time, customerName, cart, subtotal, tax, grandTotal, paymentAmount, change }
-                cart <- []
-                CALL printReceipt()
-                CALL sendQueue(code)
-                RETURN
-            ELSE
-                OUTPUT "Uang pembayaran kurang atau tidak valid!"
-            ENDIF
-        ELSE IF action == "2" THEN
-            INPUT noDelete
-            REMOVE cart[noDelete - 1]
-        ELSE IF action == "3" THEN
-            cart <- []
-        ELSE IF action == "0" THEN
-            RETURN
-        ENDIF
-    ENDWHILE
-ENDFUNCTION
-
 // MAIN PROGRAM
-DECLARE choice : STRING
-
 weatherBanner <- CALL getWeatherRecom()
 
 WHILE TRUE DO
     OUTPUT weatherBanner
-    OUTPUT "1. Lihat Daftar Menu & Pesan"
-    OUTPUT "2. Keranjang Belanja"
-    OUTPUT "3. History Transaksi"
-    OUTPUT "0. Keluar"
+    OUTPUT "1. View the Menu & Order"
+    OUTPUT "2. Shopping Cart"
+    OUTPUT "3. Transaction History"
+    OUTPUT "0. Exit"
     INPUT choice
 
     IF choice == "1" THEN
@@ -347,10 +247,10 @@ WHILE TRUE DO
     ELSE IF choice == "3" THEN
         CALL menuHistoryTrans()
     ELSE IF choice == "0" THEN
-        OUTPUT "Terima kasih telah berkunjung ke Waroeng Steak & Shake Bogor!"
+        OUTPUT "Thank you for visiting Waroeng Steak & Shake Bogor!"
         BREAK
     ELSE
-        OUTPUT "Pilihan tidak valid!"
+        OUTPUT "Invalid selection!"
     ENDIF
 ENDWHILE
 
