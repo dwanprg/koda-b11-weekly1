@@ -6,7 +6,6 @@ import formatRupiah from "../utils/formatter.js";
 let cart = [];
 let historyTrans = [];
 
-// Fetch Weather API & Menu Recommendation
 export async function getWeatherRecom() {
   try {
     const response = await fetch(weatherApiConfig.url);
@@ -39,7 +38,6 @@ export async function getWeatherRecom() {
   }
 }
 
-// Cart Management with Error Handling
 export function getCart() {
   return cart;
 }
@@ -78,7 +76,6 @@ export function getCartSummary() {
   return { subtotal, tax, grandTotal };
 }
 
-// Checkout, Save Receipt via Internal Package (fs), & Kitchen Queue
 export function getHistory() {
   return historyTrans;
 }
@@ -87,7 +84,6 @@ export async function processCheckout(trxData, callback) {
   historyTrans.push(trxData);
   clearCart();
 
-  // Use internal 'fs' & 'path' packages to create folder & .txt receipt file
   const receiptDir = path.resolve("receipts");
   await fs.mkdir(receiptDir, { recursive: true });
 
