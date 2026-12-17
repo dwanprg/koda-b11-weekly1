@@ -24,6 +24,7 @@
   "homepage": "https://github.com/dwanprg/koda-b11-weekly1#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.0"
   },
