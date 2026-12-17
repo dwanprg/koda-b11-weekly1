@@ -6,7 +6,7 @@ import formatRupiah from '../utils/formatter.js'
 let cart = []
 const historyTrans = []
 
-export async function getWeatherRecom() {
+export async function getWeatherRecom () {
   try {
     const response = await fetch(weatherApiConfig.url)
     if (!response.ok) {
@@ -38,11 +38,11 @@ export async function getWeatherRecom() {
   }
 }
 
-export function getCart() {
+export function getCart () {
   return cart
 }
 
-export function addToCart(category, name, price, amount) {
+export function addToCart (category, name, price, amount) {
   if (typeof amount !== 'number' || isNaN(amount) || amount <= 0) {
     throw new Error('The number of servings must be a number greater than 0!')
   }
@@ -55,18 +55,18 @@ export function addToCart(category, name, price, amount) {
   }
 }
 
-export function removeFromCart(index) {
+export function removeFromCart (index) {
   if (isNaN(index) || index < 0 || index >= cart.length) {
     throw new Error('Invalid cart item number!')
   }
   return cart.splice(index, 1)[0]
 }
 
-export function clearCart() {
+export function clearCart () {
   cart = []
 }
 
-export function getCartSummary() {
+export function getCartSummary () {
   const subtotal = cart.reduce(
     (sum, item) => sum + item.price * item.amount,
     0,
@@ -76,11 +76,11 @@ export function getCartSummary() {
   return { subtotal, tax, grandTotal }
 }
 
-export function getHistory() {
+export function getHistory () {
   return historyTrans
 }
 
-export async function processCheckout(trxData, callback) {
+export async function processCheckout (trxData, callback) {
   historyTrans.push(trxData)
   clearCart()
 
@@ -117,7 +117,7 @@ Change       : ${formatRupiah(trxData.change)}
   }
 }
 
-export function printReceipt(trx, filePath) {
+export function printReceipt (trx, filePath) {
   console.log('\nTRANSACTION SUCCESSFUL! PAYMENT RECEIPT:')
   console.log(`Receipt Code : ${trx.code}`)
   console.log(`Time         : ${trx.time}`)
@@ -128,7 +128,7 @@ export function printReceipt(trx, filePath) {
   console.log(`Receipt File : Saved at ${filePath}`)
 }
 
-export function sendQueue(code) {
+export function sendQueue (code) {
   return new Promise((resolve, reject) => {
     if (!code) {
       reject(new Error('Invalid transaction code!'))

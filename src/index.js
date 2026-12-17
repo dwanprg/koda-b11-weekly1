@@ -6,7 +6,7 @@ import { categoryMenu } from './data/menu.js'
 import * as cartService from './services/cartService.js'
 import formatRupiah from './utils/formatter.js'
 
-async function foodOrderMenu(rl) {
+async function foodOrderMenu (rl) {
   console.clear()
   while (true) {
     console.log(restoApp.getHeader('SELECT MENU CATEGORY'))
@@ -104,7 +104,7 @@ async function foodOrderMenu(rl) {
   }
 }
 
-async function menuCart(rl) {
+async function menuCart (rl) {
   console.clear()
   while (true) {
     console.log(restoApp.getHeader('YOUR CART'))
@@ -220,7 +220,7 @@ async function menuCart(rl) {
   }
 }
 
-async function menuHistoryTrans(rl) {
+async function menuHistoryTrans (rl) {
   console.clear()
   const history = cartService.getHistory()
   console.log(
@@ -250,7 +250,7 @@ async function menuHistoryTrans(rl) {
   console.clear()
 }
 
-async function main() {
+async function main () {
   const rl = readline.createInterface({ input, output })
 
   try {
