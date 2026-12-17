@@ -5,7 +5,7 @@ import globals from 'globals'
 
 export default defineConfig([
   {
-    ignores: ['**/dist/**', '**/coverage/**'],
+    ignores: ['**/dist/**', '**/coverage/**', '**/receipts/**'],
   },
   {
     files: ['**/*.{js,mjs,cjs}'],
